@@ -281,32 +281,40 @@ def analyze(symbol: str = "EURUSD", timeframe: str = "1h"):
         entry_price = curr_price
         stop_loss = round(max(curr_price - (1.5 * atr), low_20), digits)
         sl_dist = abs(entry_price - stop_loss)
-        take_profit = round(entry_price + (sl_dist * 2.0), digits)
+        take_profit = round(entry_price + (sl_dist * 3.0), digits)
         confidence = min(94, 55 + (bullish * 6))
     elif bearish > bullish and bearish >= 3:
         direction = "SELL"
         entry_price = curr_price
         stop_loss = round(min(curr_price + (1.5 * atr), high_20), digits)
         sl_dist = abs(stop_loss - entry_price)
-        take_profit = round(entry_price - (sl_dist * 2.0), digits)
+        take_profit = round(entry_price - (sl_dist * 3.0), digits)
         confidence = min(94, 55 + (bearish * 6))
-        else:
-        if bullish >= bearish:
+    else:
+        if bullish > bearish:
             direction = "BUY"
             entry_price = curr_price
             stop_loss = round(curr_price - (1.5 * atr), digits)
             sl_dist = abs(entry_price - stop_loss)
-            take_profit = round(entry_price + (sl_dist * 2.0), digits)
+            take_profit = round(entry_price + (sl_dist * 3.0), digits)
             confidence = min(80, 52 + (bullish * 5))
-            pa_reasons.append("Trend continuation fallback: Bullish bias active.")
-            else:
+            pa_reasons.append("Price action bias: Bullish structure and upward momentum.")
+        elif bearish > bullish:
             direction = "SELL"
             entry_price = curr_price
             stop_loss = round(curr_price + (1.5 * atr), digits)
             sl_dist = abs(stop_loss - entry_price)
-            take_profit = round(entry_price - (sl_dist * 2.0), digits)
+            take_profit = round(entry_price - (sl_dist * 3.0), digits)
             confidence = min(80, 52 + (bearish * 5))
-            pa_reasons.append("Trend continuation fallback: Bearish bias active.")
+            pa_reasons.append("Price action bias: Bearish structure and downward momentum.")
+        else:
+            direction = "NEUTRAL"
+            entry_price = curr_price
+            stop_loss = curr_price
+            take_profit = curr_price
+            confidence = 50
+            pa_reasons.append("Consolidation: Price action is balanced with no clear trend.")
+
 
            
              
