@@ -290,12 +290,24 @@ def analyze(symbol: str = "EURUSD", timeframe: str = "1h"):
         sl_dist = abs(stop_loss - entry_price)
         take_profit = round(entry_price - (sl_dist * 2.0), digits)
         confidence = min(94, 55 + (bearish * 6))
-       else:
+        else:
         if bullish >= bearish:
             direction = "BUY"
             entry_price = curr_price
             stop_loss = round(curr_price - (1.5 * atr), digits)
             sl_dist = abs(entry_price - stop_loss)
+            take_profit = round(entry_price + (sl_dist * 2.0), digits)
+            confidence = min(80, 52 + (bullish * 5))
+            pa_reasons.append("Trend continuation fallback: Bullish bias active.")
+        else:
+            direction = "SELL"
+            entry_price = curr_price
+            stop_loss = round(curr_price + (1.5 * atr), digits)
+            sl_dist = abs(stop_loss - entry_price)
+            take_profit = round(entry_price - (sl_dist * 2.0), digits)
+            confidence = min(80, 52 + (bearish * 5))
+            pa_reasons.append("Trend continuation fallback: Bearish bias active.")
+
             take_profit = round(entry_price + (sl_dist * 2.0), digits)
             confidence = min(80, 52 + (bullish * 5))
             pa_reasons.append("Trend continuation fallback: Bullish bias active.")
