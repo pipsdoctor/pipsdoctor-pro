@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PipsDoctor Pro Platform</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
+  <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+
 </head>
 <body class="bg-slate-950 text-slate-100 flex flex-col h-screen overflow-hidden font-sans">
 
@@ -307,29 +308,25 @@
       if (id === 'journalModal') loadJournal();
     }
 
-    function initChart() {
-      const container = document.getElementById('chartContainer');
-      if (!container) return false;
-      container.innerHTML = "";
-
-      chart = LightweightCharts.createChart(container, {
-        layout: { background: { color: '#020617' }, textColor: '#94a3b8' },
-        grid: { vertLines: { color: '#0f172a' }, horzLines: { color: '#0f172a' } },
-        timeScale: { borderColor: '#1e293b', timeVisible: true },
-        rightPriceScale: { borderColor: '#1e293b' }
-      });
-
-      candleSeries = chart.addCandlestickSeries({
-        upColor: '#10b981', downColor: '#f43f5e',
-        wickUpColor: '#10b981', wickDownColor: '#f43f5e',
-        borderVisible: false
-      });
-
-      window.addEventListener('resize', () => {
-        if (chart && container) chart.resize(container.clientWidth, container.clientHeight);
-      });
-      return true;
-    }
+   function initChart(symbol = "OANDA:XAUUSD", interval = "15") {
+  const container = document.getElementById('chartContainer');
+  if (!container) return false;
+  container.innerHTML = "";
+  new TradingView.widget({
+    "autosize": true,
+    "symbol": symbol,
+    "interval": interval,
+    "timezone": "Africa/Douala",
+    "theme": "dark",
+    "style": "1",
+    "locale": "en",
+    "enable_publishing": false,
+    "allow_symbol_change": true,
+    "hide_side_toolbar": false,
+    "container_id": "chartContainer"
+  });
+  return true;
+}
 
     async function runAnalysis() {
       const btn = document.getElementById('scanBtn');
