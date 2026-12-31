@@ -338,7 +338,8 @@ async def bot_chat(req: ChatRequest):
         f"User Question: {req.message}"
     )
 
-    models_to_try = ["gemini-3.8-flash", "gemini-2.5-flash"]
+    models_to_try = ["gemini-2.5-flash", "gemini-2.0-flash"]
+
     for model_name in models_to_try:
         try:
             response = genai_client.models.generate_content(
@@ -350,14 +351,16 @@ async def bot_chat(req: ChatRequest):
                         "Be direct, accurate, and concise. Answer any question the user asks clearly."
                     ),
                     temperature=0.4,
-                    max_output_tokens=400,
-                    thinking_config=types.ThinkingConfig(thinking_budget=0),
+                    max_output_tokens=250,
+                    
                 ),
             )
             if response and response.text:
                 return ChatResponse(reply=response.text.strip())
-        except Exception:
-            continue
+        except Exception as e:
+                print(f"[BOT_CHAT ERROR] {model_name}: {e}", flush=True)
+                continue
+
 
     return ChatResponse(
         reply=(
