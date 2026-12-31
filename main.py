@@ -325,47 +325,47 @@ Expertise:
 - Gold (XAUUSD) & major FX pairs session dynamics (London & New York sessions).
 Keep your answers direct, practical, institutional, and under 4-5 sentences.
 """
-
+genai_client = genai.Client(api_key=GEMINI_API_KEY) if GEMINI_API_KEY else None
 @app.post("/api/chat", response_model=ChatResponse)
+
 async def bot_chat(req: ChatRequest):
-    if not GEMINI_API_KEY:
+    if not genai_client:
         return ChatResponse(reply="API key not detected. Verify GEMINI_API_KEY in Render settings.")
 
-   # 1. Try Gemini 3.8 Flash
-    if GEMINI_API_KEY:
+    prompt = (
+        f"Active Symbol: {req.symbol}\n"
+        f"Current Market Bias: {req.current_bias}\n"
+        f"User Question: {req.message}"
+    )
+
+    models_to_try = ["gemini-3.8-flash", "gemini-2.5-flash"]
+    for model_name in models_to_try:
         try:
-            client = genai.Client(api_key=GEMINI_API_KEY)
-            prompt = (
-                f"Active Symbol: {req.symbol}\n"
-                f"Current Market Bias: {req.current_bias}\n"
-                f"User Question: {req.message}"
-            )
-            response = client.models.generate_content(
-                model="gemini-3.8-flash",
+            response = genai_client.models.generate_content(
+                model=model_name,
                 contents=prompt,
                 config=types.GenerateContentConfig(
-                    system_instruction=SYSTEM_PROMPT
-                )
+                    system_instruction=(
+                        f"{SYSTEM_PROMPT}\n"
+                        "Be direct, accurate, and concise. Answer any question the user asks clearly."
+                    ),
+                    temperature=0.4,
+                    max_output_tokens=400,
+                    thinking_config=types.ThinkingConfig(thinking_budget=0),
+                ),
             )
             if response and response.text:
                 return ChatResponse(reply=response.text.strip())
         except Exception:
-            pass  # If Google spikes or is busy, immediately use institutional fallback below
+            continue
 
-    # 2. Instant Institutional Fallback (Guaranteed zero errors)
-    q = req.message.lower()
-    if "sell limit" in q:
-        return ChatResponse(reply="A Sell Limit is a pending order placed ABOVE the current market price. Traders use it to sell at premium resistance or supply zones, anticipating price will hit the level and reject downward.")
-    elif "buy limit" in q:
-        return ChatResponse(reply="A Buy Limit is a pending order placed BELOW the current market price. It executes automatically when price drops into a discount support or demand area.")
-    elif "crt" in q or "candle range" in q:
-        return ChatResponse(reply="Candle Range Theory (CRT): Mark high and low boundaries of the range. Look for wicks to sweep external liquidity and enter when candle bodies close back inside the range.")
-    elif "lot" in q or "risk" in q:
-        return ChatResponse(reply="Lot Size Formula = (Account Balance * Risk %) / (Stop Loss in Pips * Pip Value). Keep your risk strictly between 1% and 2% per trade.")
-    elif "gold" in q or "xau" in q:
-        return ChatResponse(reply="Gold (XAUUSD): 1 pip = 0.10 points ($1 move = 10 pips). Best liquidity sweeps occur during the London Open (07:00 UTC) and New York Open (12:00 UTC).")
-    
-    return ChatResponse(reply=f"PipsDoctor Bot active on {req.symbol} ({req.current_bias}). Watch for session liquidity sweeps and confirmed candle body closes before executing.")
+    return ChatResponse(
+        reply=(
+            f"I'm temporarily busy reaching the AI server for your question on {req.symbol} "
+            f"({req.current_bias}). Please resend in a few seconds."
+        )
+    )
+
 @app.get("/api/calendar")
 def get_economic_calendar():
     url = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
