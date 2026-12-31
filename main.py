@@ -268,12 +268,13 @@ def analyze(symbol: str = "EURUSD", timeframe: str = "1h"):
     high_20 = df['High'].iloc[-21:-1].max()
     low_20 = df['Low'].iloc[-21:-1].min()
 
-    if prev1['High'] > high_20 and last['Close'] < prev1['High']:
+        if prev1['High'] > high_20 and last['Close'] < high_20:
         bearish += 3
-        pa_reasons.append("CRT Liquidity Sweep: Price pierced swing high and rejected into range.")
-    elif prev1['Low'] < low_20 and last['Close'] > prev1['Low']:
+        pa_reasons.append("CRT Liquidity Sweep: Price pierced swing high and closed back inside range.")
+    elif prev1['Low'] < low_20 and last['Close'] > low_20:
         bullish += 3
         pa_reasons.append("CRT Liquidity Sweep: Price swept swing low and reclaimed range.")
+
 
     digits = 2 if "XAU" in symbol else (3 if "JPY" in symbol else 5)
     if bullish > bearish and bullish >= 3:
