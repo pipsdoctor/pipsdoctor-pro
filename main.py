@@ -217,12 +217,17 @@ def analyze(symbol: str = "EURUSD", timeframe: str = "1h"):
 
     if raw_df.empty:
         import yfinance as yf
-        pair_sym = "GC=F" if symbol == "XAUUSD" else f"{symbol}=X"
-        valid_intervals = {"15m": ("5d", "15m"), "1h": ("1mo", "1h"), "1d": ("1y", "1d")}
+        tickers_to_try = ["GC=F", "XAUUSD=X", "GLD"] if symbol == "XAUUSD" else [f"{symbol}=X"]
+        valid_intervals = {"15m": ("1mo", "15m"), "1h": ("1mo", "1h"), "1d": ("1y", "1d")}
         period, interval = valid_intervals.get(timeframe, ("1mo", "1h"))
-        raw_df = yf.Ticker(pair_sym).history(period=period, interval=interval)
-        if raw_df.empty or len(raw_df) < 30:
-            raise HTTPException(status_code=500, detail="Data feed unavailable.")
+        raw_df = None
+        for pair_sym in tickers_to_try:
+            temp_df = yf.Ticker(pair_sym).history(period=period, interval=interval)
+            if temp_df is not None and not temp_df.empty and len(temp_df) >= 30:
+                raw_df = temp_df
+                break
+        if raw_df is None or raw_df.empty or len(raw_df) < 30:
+            raise HTTPException(status_code=503, detail=f"Data feed unavailable for {symbol}.")
 
     df = calculate_technical_features(raw_df.copy())
     candles = [
@@ -338,7 +343,8 @@ async def bot_chat(req: ChatRequest):
         f"User Question: {req.message}"
     )
 
-    models_to_try = ["gemini-2.5-flash", "gemini-2.0-flash"]
+    models_to_try = ["gemini-3.5-flash-lite", "gemini-3.8-flash"]
+
 
     for model_name in models_to_try:
         try:
