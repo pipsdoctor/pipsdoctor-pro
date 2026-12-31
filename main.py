@@ -251,12 +251,21 @@ def analyze(symbol: str = "EURUSD", timeframe: str = "1h"):
     bullish = 0
     bearish = 0
 
-    if last['ema_fast'] > last['ema_slow']:
+         if last['ema_fast'] > last['ema_slow']:
         bullish += 2
         tech_reasons.append("EMA 20 > EMA 50: Bullish structural trend established.")
-    else:
+    elif last['ema_fast'] < last['ema_slow']:
         bearish += 2
         tech_reasons.append("EMA 20 < EMA 50: Bearish structural trend in control.")
+
+    if float(last['Close']) > float(last['ema_fast']):
+        bullish += 1
+        tech_reasons.append("Price is trading above EMA 20 (short-term bullish control).")
+    elif float(last['Close']) < float(last['ema_fast']):
+        bearish += 1
+        tech_reasons.append("Price is trading below EMA 20 (short-term bearish control).")
+
+ 
 
     if float(last['rsi']) > 55:
         bullish += 1
