@@ -27,12 +27,21 @@
 
     <!-- Navigation / Action Bar -->
     <div class="flex items-center space-x-2">
-      <select id="pairSelect" class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded text-xs text-white outline-none">
-        <option value="EURUSD">EUR/USD</option>
-        <option value="GBPUSD">GBP/USD</option>
-        <option value="USDJPY">USD/JPY</option>
-        <option value="XAUUSD">GOLD (XAU/USD)</option>
-      </select>
+     <select id="pairSelect" class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded text-xs text-white outline-none">
+  <option value="EURUSD">EUR/USD</option>
+  <option value="GBPUSD">GBP/USD</option>
+  <option value="USDJPY">USD/JPY</option>
+  <option value="USDCHF">USD/CHF</option>
+  <option value="AUDUSD">AUD/USD</option>
+  <option value="USDCAD">USD/CAD</option>
+  <option value="NZDUSD">NZD/USD</option>
+  <option value="XAUUSD" selected>GOLD (XAU/USD)</option>
+  <option value="BTCUSD">BTC/USD</option>
+  <option value="ETHUSD">ETH/USD</option>
+  <option value="EURJPY">EUR/JPY</option>
+  <option value="GBPJPY">GBP/JPY</option>
+</select>
+
 
      <select id="tfSelect" class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded text-xs text-white outline-none">
   <option value="1m">1m</option>
@@ -72,6 +81,22 @@
   <!-- Workspace -->
   <main class="flex-1 flex overflow-hidden relative">
     <div id="chartContainer" class="flex-1 h-full w-full"></div>
+        <!-- LONG / SHORT POSITION OVERLAY (TP & SL) -->
+    <div id="positionOverlay" class="hidden absolute right-96 top-16 z-20 w-56 rounded-lg overflow-hidden border border-slate-600/80 shadow-xl pointer-events-none select-none text-[11px] font-mono">
+      <div id="overlayTpBox" class="bg-emerald-500/25 border-b border-emerald-400/60 px-2.5 py-2 flex justify-between items-center text-emerald-200">
+        <span class="font-bold">TP</span>
+        <span id="overlayTpVal">--</span>
+      </div>
+      <div id="overlayEntryBox" class="bg-slate-900/90 border-b border-slate-400/70 px-2.5 py-1.5 flex justify-between items-center text-white font-bold">
+        <span id="overlayDirLabel">ENTRY</span>
+        <span id="overlayEntryVal">--</span>
+      </div>
+      <div id="overlaySlBox" class="bg-rose-500/25 px-2.5 py-2 flex justify-between items-center text-rose-200">
+        <span class="font-bold">SL</span>
+        <span id="overlaySlVal">--</span>
+      </div>
+    </div>
+
 
     <!-- Sidebar Dashboard -->
     <aside class="w-80 border-l border-slate-800 bg-slate-900/80 p-4 flex flex-col overflow-y-auto space-y-4">
