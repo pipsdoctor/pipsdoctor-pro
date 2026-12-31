@@ -34,11 +34,18 @@
         <option value="XAUUSD">GOLD (XAU/USD)</option>
       </select>
 
-      <select id="tfSelect" class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded text-xs text-white outline-none">
-        <option value="15m">15m</option>
-        <option value="1h" selected>1h</option>
-        <option value="1d">1D</option>
-      </select>
+     <select id="tfSelect" class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded text-xs text-white outline-none">
+  <option value="1m">1m</option>
+  <option value="3m">3m</option>
+  <option value="5m">5m</option>
+  <option value="15m">15m</option>
+  <option value="30m">30m</option>
+  <option value="1h" selected>1h</option>
+  <option value="4h">4h</option>
+  <option value="1d">1D</option>
+  <option value="1w">1W</option>
+</select>
+
 
       <button id="scanBtn" onclick="runAnalysis()" class="bg-blue-600 hover:bg-blue-500 px-3 py-1.5 rounded text-xs font-semibold">
         Scan Chart
@@ -387,6 +394,28 @@
   });
   return true;
 }
+function updatePositionOverlay(direction, entry, sl, tp) {
+  const box = document.getElementById('positionOverlay');
+  if (!box || !entry || !sl || !tp) return;
+
+  const isBuy = String(direction).toUpperCase().includes('BUY') || String(direction).toUpperCase().includes('BULL');
+  document.getElementById('overlayDirLabel').textContent = isBuy ? 'LONG ENTRY' : 'SHORT ENTRY';
+  document.getElementById('overlayEntryVal').textContent = Number(entry).toFixed(2);
+  document.getElementById('overlayTpVal').textContent = Number(tp).toFixed(2);
+  document.getElementById('overlaySlVal').textContent = Number(sl).toFixed(2);
+
+  const tpBox = document.getElementById('overlayTpBox');
+  const slBox = document.getElementById('overlaySlBox');
+  const entryBox = document.getElementById('overlayEntryBox');
+  if (isBuy) {
+    box.insertBefore(tpBox, entryBox);
+    box.appendChild(slBox);
+  } else {
+    box.insertBefore(slBox, entryBox);
+    box.appendChild(tpBox);
+  }
+  box.classList.remove('hidden');
+}
 
     async function runAnalysis() {
       const btn = document.getElementById('scanBtn');
@@ -419,6 +448,7 @@
         document.getElementById('confidence').innerText = data.confidence_score + "%";
         document.getElementById('stopLoss').innerText = data.stop_loss;
         document.getElementById('takeProfit').innerText = data.take_profit;
+updatePositionOverlay(data.direction, data.entry_price, data.stop_loss, data.take_profit);
 
         const paList = document.getElementById('paList');
         paList.innerHTML = "";
