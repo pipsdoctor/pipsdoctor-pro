@@ -400,10 +400,21 @@
       if (id === 'journalModal') loadJournal();
     }
 
-   function initChart(symbol = "OANDA:XAUUSD", interval = "15") {
-  const container = document.getElementById('chartContainer');
-  if (!container) return false;
-  container.innerHTML = "";
+    let lastSymbol = "";
+let lastInterval = "";
+
+function initChart(symbol = "OANDA:XAUUSD", interval = "15") {
+    const container = document.getElementById('chartContainer');
+    if (!container) return false;
+    // Don't wipe and reload the chart if the user is already viewing this symbol & timeframe
+    if (symbol === lastSymbol && interval === lastInterval) {
+        return true;
+    }
+    lastSymbol = symbol;
+    lastInterval = interval;
+    container.innerHTML = "";
+    new TradingView.widget({
+
   new TradingView.widget({
     "autosize": true,
     "symbol": symbol,
