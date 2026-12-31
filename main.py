@@ -251,7 +251,7 @@ def analyze(symbol: str = "EURUSD", timeframe: str = "1h"):
     bullish = 0
     bearish = 0
 
-         if last['ema_fast'] > last['ema_slow']:
+    if last['ema_fast'] > last['ema_slow']:
         bullish += 2
         tech_reasons.append("EMA 20 > EMA 50: Bullish structural trend established.")
     elif last['ema_fast'] < last['ema_slow']:
